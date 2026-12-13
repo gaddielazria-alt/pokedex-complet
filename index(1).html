@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#e3350d">
+<title>Pokédex complet</title>
+<style>
+:root{color-scheme:light dark;--red:#e3350d;--bg:#f3f4f6;--card:#fff;--text:#171923;--muted:#687080;--line:#e1e4ea}
+@media(prefers-color-scheme:dark){:root{--bg:#11131a;--card:#1d2230;--text:#f5f6fa;--muted:#a6adbb;--line:#343b4b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(120deg,#e3350d,#a31b4b);color:white;padding:20px max(16px,calc((100vw - 1100px)/2));}
+h1{margin:0;font-size:28px}.subtitle{opacity:.9;font-size:13px;margin-top:3px}
+main{max-width:1100px;margin:auto;padding:16px}
+.toolbar{display:grid;grid-template-columns:1fr auto auto;gap:9px;margin:10px 0}
+input,select,button{font:inherit;border-radius:11px;border:1px solid var(--line);padding:11px;background:var(--card);color:var(--text)}
+button{cursor:pointer}button.primary{background:var(--red);border-color:var(--red);color:white;font-weight:700}
+button:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:11px}
+.poke{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center;min-width:0}
+.poke img{width:100%;aspect-ratio:1;object-fit:contain;background:rgba(120,130,150,.09);border-radius:12px}
+.poke b{display:block;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.num{font-size:12px;color:var(--muted)}
+.types{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin-top:7px}
+.type{font-size:11px;padding:3px 8px;border-radius:30px;background:#606b7a;color:white}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;margin:14px 0}
+.hidden{display:none!important}.detail-head{display:grid;grid-template-columns: minmax(150px,260px) 1fr;gap:18px;align-items:center}
+.detail-head img{width:100%;background:rgba(120,130,150,.1);border-radius:16px}
+h2{margin:0 0 8px}h3{margin:18px 0 8px}.muted{color:var(--muted)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.statrow{display:grid;grid-template-columns:100px 1fr 35px;gap:8px;align-items:center;font-size:13px;margin:7px 0}
+.bar{height:9px;background:rgba(120,130,150,.2);border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}
+.moves{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:7px}
+.move{padding:9px;border:1px solid var(--line);border-radius:10px;font-size:13px}
+footer{max-width:1100px;margin:auto;padding:10px 16px 28px;color:var(--muted);font-size:12px}
+#toast{position:sticky;bottom:10px;background:var(--text);color:var(--bg);padding:10px 14px;border-radius:12px;display:none;margin-top:12px}
+@media(max-width:600px){.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}.detail-head{grid-template-columns:1fr;text-align:center}.detail-head img{max-width:220px;margin:auto}}
+
+#dokuGame{margin:18px 0}
+.doku-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:760px;margin:12px auto}
+.doku-cell{min-height:112px;border:1px solid var(--line);border-radius:13px;background:var(--card);padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;overflow:hidden}
+.doku-cell:disabled{opacity:1;color:var(--text);cursor:default}
+.doku-cell .answer-img{width:62px;height:62px;object-fit:contain}
+.doku-cell .answer-name{font-weight:700;font-size:13px}
+.doku-cell .cell-label{font-size:11px;color:var(--muted)}
+.doku-head{background:rgba(227,53,13,.12);border-color:rgba(227,53,13,.35);font-size:12px;font-weight:700}
+.doku-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.doku-input{display:flex;gap:8px;margin-top:10px}
+.doku-input input{min-width:0;flex:1}
+.doku-log{font-size:13px;color:var(--muted);min-height:20px;margin-top:8px}
+@media(max-width:460px){.doku-cell{min-height:91px;padding:5px}.doku-cell .answer-img{width:48px;height:48px}.doku-cell .answer-name{font-size:11px}.doku-head{font-size:10px}}
+
+
+/* --- Habillage aventure rétro --- */
+:root{--red:#e3350d;--bg:#fff7ed;--card:#ffffff;--text:#25243a;--muted:#77758b;--line:#f0d9c9;--gold:#ffcb3d;--blue:#3157a4}
+body{background:radial-gradient(circle at 10% 0%,#fff 0,#fff7ed 42%,#f5e9ff 100%);background-attachment:fixed}
+header{position:relative;overflow:hidden;background:linear-gradient(115deg,#ef3d28 0%,#d91e4d 52%,#6236a8 100%);padding-top:27px;padding-bottom:27px;box-shadow:0 8px 26px #9c264533}
+header:before,header:after{content:"";position:absolute;border:2px solid #ffffff26;border-radius:50%;width:210px;height:210px;right:5%;top:-135px}
+header:after{width:120px;height:120px;right:22%;top:35px}
+header h1{font-size:clamp(27px,5vw,39px);letter-spacing:.3px;text-shadow:0 3px 0 #9b173b}
+.subtitle{font-weight:600;letter-spacing:.25px}
+main{max-width:1180px;padding:22px 17px}
+.panel,.poke{background:#fffffff2;border:1px solid #f3d7c5;box-shadow:0 7px 22px #6d3c1710;backdrop-filter:blur(8px)}
+.panel{border-radius:22px;padding:19px}
+button,input,select{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+button{font-weight:650}
+button:hover{transform:translateY(-2px);box-shadow:0 6px 14px #b93a2b20}
+button.primary{background:linear-gradient(120deg,#f0442e,#ce2454);box-shadow:0 5px 12px #df3a3530}
+input:focus,select:focus{outline:3px solid #ffcb3d88;border-color:#ef8b37}
+.toolbar{margin:18px 0 12px}
+.grid{gap:14px}
+.poke{border-radius:20px;padding:12px;position:relative;overflow:hidden}
+.poke:before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#ed4432,#ffca42,#5c8fe8)}
+.poke img{background:radial-gradient(circle,#fff 0,#f7e9df 70%,#f2d9cf 100%);border-radius:16px;transition:transform .25s ease}
+.poke:hover img{transform:scale(1.07) rotate(-2deg)}
+.poke b{font-size:14px;color:#29233e}
+.num{font-weight:700;letter-spacing:.7px}
+.type{font-weight:700;box-shadow:inset 0 -2px #0002}
+.doku-head{background:linear-gradient(135deg,#fff0d5,#ffe1e0);color:#633b48;border-color:#f2c9a6}
+.doku-cell:not(.doku-head){background:#fff;border-color:#f0d9c9}
+.doku-cell:not(.doku-head):hover{border-color:#ef8a43;background:#fffaf2}
+footer{padding-top:20px}
+#toast{z-index:5;box-shadow:0 8px 24px #0003}
+#introScreen{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 42%,#315a9b 0,#172c59 45%,#10182f 100%);color:white;overflow:hidden;transition:opacity .65s ease,visibility .65s ease}
+#introScreen.leaving{opacity:0;visibility:hidden;pointer-events:none}
+#introScreen:before,#introScreen:after{content:"";position:absolute;width:42vmax;height:42vmax;border:1px solid #ffffff22;border-radius:50%;animation:orbit 18s linear infinite}
+#introScreen:after{width:60vmax;height:60vmax;animation-direction:reverse}
+.intro-content{position:relative;z-index:2;text-align:center;max-width:620px}
+.intro-kicker{font-size:12px;letter-spacing:5px;color:#ffdc73;font-weight:800}
+.intro-title{font-size:clamp(42px,10vw,82px);line-height:.95;margin:15px 0 12px;font-weight:1000;letter-spacing:-3px;text-shadow:0 5px 0 #bd263e,0 10px 30px #0008}
+.intro-title span{color:#ffda57}
+.intro-sub{color:#d8e7ff;font-size:15px;letter-spacing:1.5px;margin-bottom:28px}
+.pokeball-mark{width:116px;height:116px;border:8px solid white;border-radius:50%;margin:0 auto 25px;position:relative;background:linear-gradient(#ed3c36 0 47%,#fff 47% 53%,#f8f8f8 53%);box-shadow:0 12px 35px #0005;animation:floatBall 3s ease-in-out infinite}
+.pokeball-mark:before{content:"";position:absolute;left:-8px;right:-8px;top:46%;height:9px;background:#20263b}
+.pokeball-mark:after{content:"";position:absolute;width:30px;height:30px;border:7px solid #20263b;border-radius:50%;background:#fff;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:inset 0 0 0 4px #d9e4f3}
+#startAdventure{border:0;border-radius:999px;background:linear-gradient(110deg,#ffda57,#ff9d45);color:#3d2b45;padding:15px 29px;font-size:16px;font-weight:900;box-shadow:0 7px 0 #a75a39,0 14px 30px #0005;cursor:pointer}
+#startAdventure:active{transform:translateY(4px);box-shadow:0 3px 0 #a75a39}
+.intro-note{font-size:11px;color:#aebfe2;margin-top:20px}
+#soundToggle{position:fixed;right:14px;bottom:14px;z-index:20;border-radius:999px;background:#282b46;color:white;border:1px solid #ffffff33;padding:10px 14px;font-size:12px;box-shadow:0 5px 18px #0003}
+.spark{position:absolute;width:5px;height:5px;background:#ffe27a;border-radius:50%;box-shadow:0 0 12px #ffe27a;animation:twinkle 2s ease-in-out infinite}
+@keyframes floatBall{50%{transform:translateY(-10px) rotate(5deg)}}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@keyframes twinkle{50%{opacity:.2;transform:scale(.4)}}
+@media(max-width:600px){main{padding:14px 12px}.panel{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.intro-title{letter-spacing:-2px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+</style>
+</head>
+<body>
+<div id="introScreen" aria-label="Écran d’accueil du Pokédex"><span class="spark" style="top:18%;left:18%"></span><span class="spark" style="top:28%;right:17%;animation-delay:.7s"></span><span class="spark" style="bottom:20%;left:23%;animation-delay:1.2s"></span><span class="spark" style="bottom:25%;right:20%;animation-delay:.4s"></span><div class="intro-content"><div class="intro-kicker">UNE NOUVELLE AVENTURE COMMENCE</div><div class="pokeball-mark" aria-hidden="true"></div><div class="intro-title">POKÉ<span>DEX</span></div><div class="intro-sub">ATTRAPE · DÉCOUVRE · COMPLÈTE</div><button id="startAdventure">▶ COMMENCER L’AVENTURE</button><div class="intro-note">Musique rétro originale · Appuie pour entrer</div></div></div><button id="soundToggle" type="button" aria-label="Activer ou couper le son">♫ Son : activé</button>
+
+<header><h1>⚡ Pokédex complet</h1><div class="subtitle">1 025 numéros · fiches personnalisables · sauvegarde hors connexion</div></header>
+<main>
+ <section class="panel">
+  <h2>⬇️ Télécharger le Pokédex complet</h2>
+  <p class="muted">Télécharge les noms français, les illustrations officielles, les types et les statistiques des 1 025 Pokémon. Les données et images sont enregistrées dans la base locale de ce navigateur pour rester disponibles hors connexion.</p>
+  <button class="primary" id="downloadAll">⬇️ Télécharger les 1 025 Pokémon</button>
+  <div id="downloadStatus" class="muted" role="status" aria-live="polite" style="margin-top:10px">Aucun téléchargement lancé.</div>
+  <progress id="downloadProgress" value="0" max="1025" style="width:100%;height:14px;margin-top:8px"></progress>
+  <p class="muted" style="font-size:12px">Le premier téléchargement nécessite une connexion Internet et de l’espace de stockage. Garde cette page ouverte jusqu’à la fin. Les images sont ensuite conservées sur cet appareil.</p>
+ </section>
+ <section class="panel">
+  <div><b>Pokédex national intégré : 1 025 entrées (#001 à #1025)</b><br>Les 1 025 numéros sont intégrés. Ajoute ou importe des fiches vérifiées dans l’éditeur : elles sont sauvegardées sur cet appareil, sans Internet.</div>
+  <div class="stats"><span id="syncState">Application locale : aucune connexion Internet n’est utilisée.</span><span id="cacheCount">0 fiches enregistrées</span></div>
+  <button class="primary" id="syncAll">Synchronisation Internet désactivée</button>
+  <p class="muted" style="font-size:12px;margin-bottom:0">Le premier téléchargement nécessite Internet et peut prendre plusieurs minutes. Ensuite, les fiches téléchargées restent disponibles hors connexion sur ce navigateur. Les images doivent être ajoutées dans les fiches ou importées.</p>
+ </section>
+ <section class="panel" id="editorPanel">
+  <h2>📝 Mon Pokédex — créer et modifier</h2>
+  <p class="muted">Les fiches créées ici sont enregistrées sur cet appareil et restent disponibles hors connexion. Les 1 025 numéros sont présents, mais les informations officielles non fournies ne sont pas inventées.</p>
+  <div class="cols">
+   <label>Numéro national<input id="editId" type="number" min="1" max="1025" placeholder="Ex. 25"></label>
+   <label>Nom du Pokémon<input id="editName" placeholder="Ex. Pikachu"></label>
+   <label>Types (séparés par une virgule)<input id="editTypes" placeholder="Ex. electric, steel"></label>
+   <label>Image (fichier local)<input id="editSprite" type="file" accept="image/*"></label><p class="muted">L’image choisie est intégrée à ta fiche et reste disponible hors connexion.</p>
+   <label>Hauteur en cm<input id="editHeight" type="number" min="0"></label>
+   <label>Poids en kg<input id="editWeight" type="number" min="0" step="0.1"></label>
+  </div>
+  <label>Description<textarea id="editDescription" rows="3" placeholder="Description du Pokémon…"></textarea></label>
+  <div class="cols">
+   <label>Talents (séparés par des virgules)<input id="editAbilities" placeholder="Ex. static, lightning-rod"></label>
+   <label>Attaques (séparées par des virgules)<input id="editMoves" placeholder="Ex. thunder-shock, quick-attack"></label>
+   <label>Évolutions<input id="editEvolution" placeholder="Ex. Pichu → Pikachu → Raichu"></label>
+  </div>
+  <div class="cols">
+   <label>PV<input id="editHp" type="number" min="0" max="255" value="50"></label>
+   <label>Attaque<input id="editAttack" type="number" min="0" max="255" value="50"></label>
+   <label>Défense<input id="editDefense" type="number" min="0" max="255" value="50"></label>
+   <label>Attaque spéciale<input id="editSpAttack" type="number" min="0" max="255" value="50"></label>
+   <label>Défense spéciale<input id="editSpDefense" type="number" min="0" max="255" value="50"></label>
+   <label>Vitesse<input id="editSpeed" type="number" min="0" max="255" value="50"></label>
+  </div>
+  <div class="doku-toolbar" style="margin-top:12px">
+   <button class="primary" id="savePokemon">💾 Enregistrer la fiche</button>
+   <button id="clearEditor">Effacer le formulaire</button>
+   <button id="exportDex">Exporter mes fiches (JSON)</button>
+   <label>Importer JSON<input id="importDex" type="file" accept="application/json,.json"></label>
+  </div>
+  <p class="muted" id="editorStatus" aria-live="polite">Crée ou modifie une fiche en choisissant son numéro.</p>
+ </section>
+ <div class="toolbar">
+  <input id="search" placeholder="Chercher un nom ou un numéro…" autocomplete="off">
+  <select id="gen"><option value="0">Toutes les générations</option><option value="1">Kanto</option><option value="2">Johto</option><option value="3">Hoenn</option><option value="4">Sinnoh</option><option value="5">Unys</option><option value="6">Kalos</option><option value="7">Alola</option><option value="8">Galar</option><option value="9">Paldea</option></select>
+  <select id="type"><option value="">Tous les types</option></select>
+ </div>
+ <div class="stats"><span id="resultCount">Chargement de la liste…</span><span id="pageLabel"></span></div>
+ <div id="grid" class="grid"></div>
+ <div class="stats" style="justify-content:center;gap:12px;margin:18px"><button id="prev">← Précédent</button><button id="next" class="primary">Suivant →</button></div>
+
+ <section id="dokuGame" class="panel">
+  <h2>🎯 PokéDoku — le défi 3 × 3</h2>
+  <p class="muted">Trouve un Pokémon qui correspond à la catégorie de sa ligne ET de sa colonne. Chaque Pokémon ne peut être utilisé qu'une seule fois sur la grille.</p>
+  <div class="doku-toolbar">
+   <select id="dokuMode" aria-label="Mode de jeu">
+    <option value="typeRegion">Types × Régions</option>
+    <option value="typeStats">Types × Statistiques</option>
+    <option value="regionStats">Régions × Statistiques</option>
+   </select>
+   <button id="dokuNew" class="primary">Nouvelle grille</button>
+   <span class="muted" id="dokuScore">0 / 9 cases</span>
+  </div>
+  <div id="dokuBoard" class="doku-board" aria-label="Grille PokéDoku"></div>
+  <div class="doku-input">
+   <input id="dokuAnswer" placeholder="Nom ou numéro du Pokémon…" autocomplete="off">
+   <button id="dokuSubmit" class="primary">Valider</button>
+  </div>
+  <div id="dokuTarget" class="muted" style="font-size:13px;margin-top:6px">Choisis une case vide, puis propose un Pokémon.</div>
+  <div id="dokuLog" class="doku-log" aria-live="polite"></div>
+ </section>
+
+ <section id="detail" class="panel hidden"></section>
+ <div id="toast"></div>
+</main>
+<footer>Les données de jeu proviennent de PokéAPI (projet communautaire). Pokémon et les noms associés sont des marques de Nintendo, Creatures Inc. et GAME FREAK. Ce Pokédex est un projet de fan non officiel.</footer>
+<script>
+(()=> {
+'use strict';
+
+// Index national intégré au fichier : les 1 025 numéros sont présents même avant le chargement réseau.
+const NATIONAL_DEX_IDS=Array.from({length:1025},(_,i)=>i+1);
+
+const $=id=>document.getElementById(id);
+const dbName='pokedex-complet-fr-v1';
+let db=null, species=[], visible=[], page=0, chosen=null, localDex={};
+const PAGE=48;
+const typesFr={normal:'Normal',fire:'Feu',water:'Eau',electric:'Électrik',grass:'Plante',ice:'Glace',fighting:'Combat',poison:'Poison',ground:'Sol',flying:'Vol',psychic:'Psy',bug:'Insecte',rock:'Roche',ghost:'Spectre',dragon:'Dragon',dark:'Ténèbres',steel:'Acier',fairy:'Fée'};
+const statFr={hp:'PV',attack:'Attaque',defense:'Défense','special-attack':'Att. Spé.','special-defense':'Déf. Spé.',speed:'Vitesse'};
+const genEnds=[0,151,251,386,493,649,721,809,905,1025];
+function generation(id){for(let i=1;i<genEnds.length;i++)if(id<=genEnds[i])return i;return 0}
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(dbName,1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('pokemon'))d.createObjectStore('pokemon',{keyPath:'id'});if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta',{keyPath:'key'});if(!d.objectStoreNames.contains('abilities'))d.createObjectStore('abilities',{keyPath:'name'});if(!d.objectStoreNames.contains('moves'))d.createObjectStore('moves',{keyPath:'name'});};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function store(name,mode='readonly'){return db.transaction(name,mode).objectStore(name)}
+function getSaved(id){return new Promise((resolve,reject)=>{const r=store('pokemon').get(id);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error)})}
+function save(item){return new Promise((resolve,reject)=>{const r=store('pokemon','readwrite').put(item);r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error)})}
+function countSaved(){return new Promise(resolve=>{const r=store('pokemon').count();r.onsuccess=()=>resolve(r.result);r.onerror=()=>resolve(0)})}
+function getAbility(name){return new Promise(resolve=>{const r=store('abilities').get(name);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>resolve(null)})}
+function saveAbility(a){return new Promise(resolve=>{const r=store('abilities','readwrite').put(a);r.onsuccess=()=>resolve();r.onerror=()=>resolve()})}
+function getMove(name){return new Promise(resolve=>{const r=store('moves').get(name);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>resolve(null)})}
+function saveMove(m){return new Promise(resolve=>{const r=store('moves','readwrite').put(m);r.onsuccess=()=>resolve();r.onerror=()=>resolve()})}
+function metaGet(key){return new Promise(resolve=>{const r=store('meta').get(key);r.onsuccess=()=>resolve(r.result?.value);r.onerror=()=>resolve(null)})}
+function metaSet(key,value){return new Promise(resolve=>{const r=store('meta','readwrite').put({key,value});r.onsuccess=()=>resolve();r.onerror=()=>resolve()})}
+async function fetchJson(url){
+ const response=await fetch(url);
+ if(!response.ok)throw new Error('HTTP '+response.status);
+ return response.json();
+}
+function blobToDataUrl(blob){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(String(reader.result));
+  reader.onerror=()=>reject(reader.error||new Error('Lecture image impossible'));
+  reader.readAsDataURL(blob);
+ });
+}
+async function fetchArtwork(id){
+ const urls=[
+  `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`,
+  `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`
+ ];
+ for(const url of urls){
+  try{
+   const r=await fetch(url);
+   if(r.ok)return await blobToDataUrl(await r.blob());
+  }catch(e){}
+ }
+ throw new Error('Image indisponible');
+}
+async function downloadCompleteDex(){
+ const button=$('downloadAll'),status=$('downloadStatus'),progress=$('downloadProgress');
+ button.disabled=true;
+ let completed=0,failed=0,images=0;
+ const total=1025,queue=NATIONAL_DEX_IDS.slice();
+ status.textContent='Préparation du téléchargement…';
+ progress.value=0;
+ async function worker(){
+  while(queue.length){
+   const id=queue.shift();
+   try{
+    const existing=localDex[id]||{};
+    if(existing.sprite&&existing.name&&!existing.name.startsWith('Pokémon #')&&existing.types?.length&&existing.stats?.length){
+     completed++;
+    }else{
+     const [sp,pk,sprite]=await Promise.all([
+      fetchJson(`https://pokeapi.co/api/v2/pokemon-species/${id}/`),
+      fetchJson(`https://pokeapi.co/api/v2/pokemon/${id}/`),
+      fetchArtwork(id)
+     ]);
+     const french=sp.names?.find(x=>x.language?.name==='fr')?.name||pk.name;
+     const flavor=sp.flavor_text_entries?.find(x=>x.language?.name==='fr')?.flavor_text||'';
+     const stats=(pk.stats||[]).map(x=>({name:x.stat.name,value:x.base_stat}));
+     const item={
+      ...existing,id,
+      name:existing.name&&!existing.name.startsWith('Pokémon #')?existing.name:french,
+      english:pk.name,
+      types:(existing.types?.length?existing.types:pk.types.map(x=>x.type.name)),
+      height:existing.height||pk.height*10,
+      weight:existing.weight||pk.weight,
+      stats:(existing.stats?.length?existing.stats:stats),
+      abilities:existing.abilities?.length?existing.abilities:pk.abilities.map(x=>({name:x.ability.name,hidden:x.is_hidden})),
+      description:existing.description||flavor.replace(/[\n\f]/g,' '),
+      sprite:existing.sprite||sprite
+     };
+     localDex[id]=item;
+     await save(item);
+     images++;
+     completed++;
+    }
+   }catch(err){failed++;}
+   progress.value=completed+failed;
+   status.textContent=`Téléchargement : ${completed+failed}/${total} · ${images} nouvelles images enregistrées · ${failed} erreurs.`;
+  }
+ }
+ try{
+  await Promise.all(Array.from({length:4},worker));
+  await loadList();
+  updateCache();
+  status.textContent=failed===0
+   ? `Terminé ! ${completed} Pokémon enregistrés avec leurs images et leurs noms. Tu peux maintenant utiliser le Pokédex hors connexion sur cet appareil.`
+   : `Terminé avec ${failed} erreurs sur ${total}. Relance le téléchargement pour réessayer les fiches manquantes. ${completed} fiches enregistrées.`;
+  toast('Téléchargement du Pokédex terminé.');
+ }catch(err){
+  status.textContent='Le téléchargement a été interrompu. Tes fiches déjà enregistrées sont conservées : relance pour reprendre.';
+ }finally{
+  button.disabled=false;
+ }
+}
+
+
+function frName(s){return s.names?.find(x=>x.language.name==='fr')?.name||s.name}
+function speciesEntry(s){return {id:s.id,name:frName(s),english:s.name,generation:s.generation?.name||'',url:s.url}}
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.display='none',5000)}
+function updateCache(){countSaved().then(n=>$('cacheCount').textContent=n+' fiches enregistrées')}
+async function loadList(){
+ const savedDex=await metaGet('offline-dex');
+ localDex=savedDex&&typeof savedDex==='object'?savedDex:{};
+ const cached=await Promise.all(NATIONAL_DEX_IDS.map(id=>getSaved(id)));
+ cached.forEach((d,i)=>{const id=i+1;if(d)localDex[id]={...(localDex[id]||{}),...d};});
+ // Les fiches sont conservées individuellement dans IndexedDB pour éviter de dupliquer les images.
+ species=NATIONAL_DEX_IDS.map(id=>({id,name:localDex[id]?.name||('Pokémon #'+String(id).padStart(3,'0')),english:localDex[id]?.english||localDex[id]?.name?.toLowerCase()||'',url:''}));
+ render();
+ const filled=Object.keys(localDex).length;
+ $('syncState').textContent='Mode hors connexion : 1 025 emplacements intégrés · '+filled+' fiches enregistrées.';
+ $('syncAll').classList.add('hidden');
+ $('cacheCount').textContent=filled+' fiches personnelles';
+}
+
+function render(){
+ const q=$('search').value.trim().toLocaleLowerCase('fr'),g=+$('gen').value,t=$('type').value;
+ visible=species.filter(p=>(!q||String(p.id)===q||p.name.toLocaleLowerCase('fr').includes(q)||p.english.includes(q))&&(!g||generation(p.id)===g));
+ if(t)visible=visible.filter(p=>(localDex[p.id]?.types||[]).includes(t));
+ const max=Math.max(1,Math.ceil(visible.length/PAGE));page=Math.min(page,max-1);
+ $('resultCount').textContent=visible.length+' Pokémon';$('pageLabel').textContent=(page+1)+' / '+max;
+ $('grid').innerHTML=visible.slice(page*PAGE,(page+1)*PAGE).map(p=>{const d=localDex[p.id];return `<div class="poke"><button data-id="${p.id}" style="border:0;background:transparent;padding:0;width:100%;color:inherit"><div style="aspect-ratio:1;display:grid;place-items:center;background:rgba(120,130,150,.09);border-radius:12px;font-size:42px">${d?.sprite?`<img loading="lazy" src="${esc(d.sprite)}" alt="">`:'❔'}</div><b>${esc(p.name)}</b><span class="num">N°${String(p.id).padStart(4,'0')}</span><span class="types">${(d?.types||[]).map(t=>`<i class="type">${esc(typesFr[t]||t)}</i>`).join('')}</span></button><button type="button" data-edit="${p.id}" style="margin-top:7px;font-size:12px;padding:6px 10px">✏️ Modifier</button></div>`}).join('');
+ $('grid').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>showDetail(+b.dataset.id));
+ $('grid').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editPokemon(+b.dataset.edit));
+ $('prev').disabled=page===0;$('next').disabled=page>=max-1;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function detailData(id){
+ const d=localDex[id]||await getSaved(id);
+ if(d)return d;
+ throw new Error('Cette fiche doit être renseignée dans l’éditeur hors connexion.');
+}
+
+async function showDetail(id){
+ chosen=id;$('detail').classList.remove('hidden');
+ try{
+  const d=await detailData(id);
+  const stats=(d.stats||[]).map(x=>`<div class="statrow"><span>${esc(statFr[x.name]||x.name)}</span><span class="bar"><i style="width:${Math.min(100,(Number(x.value)||0)/255*100)}%"></i></span><b>${Number(x.value)||0}</b></div>`).join('');
+  const abilities=(d.abilities||[]).map(x=>`<li><b>${esc(typeof x==='string'?x:(x.name||'Talent'))}</b>${x.hidden?' (talent caché)':''}${x.description?`<div class="muted">${esc(x.description)}</div>`:''}</li>`).join('')||'<li>Non renseignés.</li>';
+  const moves=(d.moves||[]).map(x=>typeof x==='string'?x:(x.name||'')).filter(Boolean);
+  const moveList=moves.map(x=>`<span class="move">${esc(x.replaceAll('-',' '))}</span>`).join('')||'<p class="muted">Attaques non renseignées.</p>';
+  const types=(d.types||[]).map(t=>`<span class="type">${esc(typesFr[t]||t)}</span>`).join('')||'<span class="muted">Types non renseignés</span>';
+  const sprite=d.sprite||'';
+  $('detail').innerHTML=`<button id="back">← Retour à la liste</button> <button id="editThis">✏️ Modifier cette fiche</button><div class="detail-head"><div>${sprite?`<img src="${esc(sprite)}" alt="${esc(d.name)}">`:'<div style="font-size:100px;text-align:center">❔</div>'}</div><div><h2>${esc(d.name)}</h2><div class="muted">N° ${String(id).padStart(4,'0')}</div><div class="types">${types}</div><p>${esc(d.description||'Aucune description enregistrée.')}</p><p>Hauteur : ${d.height?((d.height/10).toFixed(1)+' m'):'—'} · Poids : ${d.weight?((d.weight/10).toFixed(1)+' kg'):'—'}</p></div></div><div class="cols"><section><h3>Statistiques de base</h3>${stats||'<p class="muted">Statistiques non renseignées.</p>'}</section><section><h3>Talents</h3><ul>${abilities}</ul><h3>Évolutions</h3><p>${esc(d.evolution||'Non renseignées.')}</p></section></div><h3>Attaques (${moves.length})</h3><div class="moves">${moveList}</div>`;
+  $('back').onclick=()=>{$('detail').classList.add('hidden');chosen=null};
+  $('editThis').onclick=()=>editPokemon(id);
+  $('detail').scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(e){$('detail').innerHTML='<p>Cette fiche est vide. Utilise « Modifier » pour ajouter ses informations.</p><button id="back">← Retour</button><button id="editThis">✏️ Ajouter les données</button>';$('back').onclick=()=>$('detail').classList.add('hidden');$('editThis').onclick=()=>editPokemon(id)}
+}
+
+async function syncAll(){ $('syncState').textContent='Synchronisation réseau désactivée dans cette version hors connexion.'; return;
+ $('syncAll').disabled=true;let ok=0,failed=0;const total=species.length;
+ $('syncState').textContent='Sauvegarde de la base complète…';
+ const queue=species.slice();let done=0;
+ async function worker(){while(queue.length){const p=queue.shift();try{await detailData(p.id);ok++}catch(e){failed++}done++;if(done%5===0||done===total)$('syncState').textContent=`Téléchargement : ${done}/${total} · réussis ${ok} · erreurs ${failed}`;}}
+ await Promise.all(Array.from({length:6},worker));
+ render();$('syncState').textContent=`Terminé : ${ok} fiches sauvegardées${failed?', '+failed+' erreurs':''}.`;
+ $('syncAll').disabled=false;updateCache();toast('Synchronisation terminée. Les fiches enregistrées sont conservées sur cet appareil.');
+}
+
+function editPokemon(id){
+ const d=localDex[id]||{};
+ $('editId').value=id;$('editName').value=d.name||'';$('editTypes').value=(d.types||[]).join(', ');
+ $('editSprite').value='';$('editorStatus').textContent=d.sprite?'Image déjà enregistrée : choisis un nouveau fichier uniquement si tu veux la remplacer.':'';$('editHeight').value=d.height?d.height/10:'';
+ $('editWeight').value=d.weight?d.weight/10:'';$('editDescription').value=d.description||'';$('editAbilities').value=(d.abilities||[]).map(x=>typeof x==='string'?x:x.name).filter(Boolean).join(', ');$('editMoves').value=(d.moves||[]).map(x=>typeof x==='string'?x:x.name).filter(Boolean).join(', ');$('editEvolution').value=d.evolution||'';
+ const vals={hp:50,attack:50,defense:50,'special-attack':50,'special-defense':50,speed:50};
+ (d.stats||[]).forEach(x=>vals[x.name]=x.value);
+ $('editHp').value=vals.hp;$('editAttack').value=vals.attack;$('editDefense').value=vals.defense;
+ $('editSpAttack').value=vals['special-attack'];$('editSpDefense').value=vals['special-defense'];$('editSpeed').value=vals.speed;
+ $('editorStatus').textContent='Modification de la fiche n°'+id+'.';$('editorPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function clearEditor(){
+ ['editId','editName','editTypes','editSprite','editHeight','editWeight','editDescription','editAbilities','editMoves','editEvolution'].forEach(id=>$(id).value='');
+ ['editHp','editAttack','editDefense','editSpAttack','editSpDefense','editSpeed'].forEach(id=>$(id).value=50);
+ $('editorStatus').textContent='Formulaire prêt.';
+}
+$('clearEditor').onclick=clearEditor;
+$('savePokemon').onclick=async()=>{
+ const id=Number($('editId').value),name=$('editName').value.trim();
+ if(!Number.isInteger(id)||id<1||id>1025||!name){$('editorStatus').textContent='Indique un numéro de 1 à 1025 et un nom.';return}
+ const typeAliases={'eau':'water','feu':'fire','plante':'grass','électrik':'electric','electrik':'electric','glace':'ice','combat':'fighting','poison':'poison','sol':'ground','vol':'flying','psy':'psychic','insecte':'bug','roche':'rock','spectre':'ghost','dragon':'dragon','ténèbres':'dark','tenebres':'dark','acier':'steel','fée':'fairy','fee':'fairy','normal':'normal'};
+ const types=$('editTypes').value.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean).map(x=>typeAliases[x]||x);
+ const selectedImage=$('editSprite').files?.[0];
+ let sprite=localDex[id]?.sprite||'';
+ if(selectedImage){
+  if(!selectedImage.type.startsWith('image/')){$('editorStatus').textContent='Choisis un fichier image valide.';return}
+  if(selectedImage.size>5*1024*1024){$('editorStatus').textContent='Image trop lourde : maximum 5 Mo.';return}
+  sprite=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=reject;reader.readAsDataURL(selectedImage)});
+ }
+ const stats=[['hp','editHp'],['attack','editAttack'],['defense','editDefense'],['special-attack','editSpAttack'],['special-defense','editSpDefense'],['speed','editSpeed']].map(([name,key])=>({name,value:Math.max(0,Math.min(255,Number($(key).value)||0))}));
+ localDex[id]={id,name,english:name.toLowerCase(),types,height:Math.round((Number($('editHeight').value)||0)*10),weight:Math.round((Number($('editWeight').value)||0)*10),stats,abilities:$('editAbilities').value.split(',').map(x=>x.trim()).filter(Boolean),moves:$('editMoves').value.split(',').map(x=>x.trim()).filter(Boolean),sprite,shiny:null,description:$('editDescription').value.trim(),evolution:$('editEvolution').value.trim()};
+ await save(localDex[id]);const i=species.findIndex(x=>x.id===id);if(i>=0)species[i].name=name;
+ render();$('editorStatus').textContent='Fiche n°'+id+' enregistrée hors connexion.';
+ $('cacheCount').textContent=Object.keys(localDex).length+' fiches personnelles';toast(name+' a été enregistré.');
+};
+$('exportDex').onclick=()=>{
+ const blob=new Blob([JSON.stringify(localDex,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='mes-fiches-pokedex.json';a.click();URL.revokeObjectURL(url);
+};
+$('importDex').onchange=async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{const parsed=JSON.parse(await file.text());if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error();
+  for(const [key,d] of Object.entries(parsed)){const id=Number(key);if(Number.isInteger(id)&&id>=1&&id<=1025&&d&&typeof d.name==='string')localDex[id]={...d,id};}
+  await Promise.all(Object.values(localDex).map(item=>save(item)));await loadList();$('editorStatus').textContent='Import terminé : '+Object.keys(localDex).length+' fiches.';
+ }catch(err){$('editorStatus').textContent='Import impossible : JSON invalide.'}e.target.value='';
+};
+
+$('downloadAll').addEventListener('click',downloadCompleteDex);
+$('search').addEventListener('input',()=>{page=0;render()});
+$('gen').onchange=()=>{page=0;render()};
+$('type').onchange=()=>{page=0;render()};
+$('prev').onclick=()=>{page--;render();window.scrollTo({top:0,behavior:'smooth'})};
+$('next').onclick=()=>{page++;render();window.scrollTo({top:0,behavior:'smooth'})};
+$('syncAll').onclick=syncAll;
+
+// Petit thème chiptune original généré localement (aucun fichier audio ni réseau).
+let audioCtx=null, musicOn=true, musicTimer=null, noteIndex=0;
+const melody=[659,784,880,784,659,523,587,659,784,880,988,880,784,659,587,523];
+function playNote(freq,duration=.16,when=0){if(!audioCtx||!musicOn)return;const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='square';osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,audioCtx.currentTime+when);gain.gain.exponentialRampToValueAtTime(.055,audioCtx.currentTime+when+.012);gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+when+duration);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(audioCtx.currentTime+when);osc.stop(audioCtx.currentTime+when+duration+.02)}
+function startTheme(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume();if(musicTimer)clearInterval(musicTimer);noteIndex=0;musicTimer=setInterval(()=>{if(!musicOn)return;const n=melody[noteIndex%melody.length];playNote(n,.14);if(noteIndex%4===0)playNote(melody[(noteIndex+4)%melody.length]/2,.22);noteIndex++},190)}catch(e){musicOn=false;}}
+$('startAdventure').addEventListener('click',()=>{$('introScreen').classList.add('leaving');startTheme();$('soundToggle').textContent='♫ Son : activé';setTimeout(()=>$('introScreen').remove(),750)});
+$('soundToggle').addEventListener('click',()=>{musicOn=!musicOn;if(musicOn){startTheme();$('soundToggle').textContent='♫ Son : activé'}else{$('soundToggle').textContent='♫ Son : coupé';if(musicTimer)clearInterval(musicTimer)}});
+
+
+// PokéDoku : chaque case doit satisfaire simultanément sa ligne et sa colonne.
+const dokuPresets={
+ typeRegion:[
+  {rows:[['type','fire','Type Feu'],['type','water','Type Eau'],['type','grass','Type Plante']],
+   cols:[['gen',1,'Kanto'],['gen',2,'Johto'],['gen',3,'Hoenn']]},
+  {rows:[['type','electric','Type Électrik'],['type','psychic','Type Psy'],['type','fighting','Type Combat']],
+   cols:[['gen',1,'Kanto'],['gen',4,'Sinnoh'],['gen',5,'Unys']]},
+  {rows:[['type','dragon','Type Dragon'],['type','ghost','Type Spectre'],['type','ice','Type Glace']],
+   cols:[['gen',3,'Hoenn'],['gen',4,'Sinnoh'],['gen',8,'Galar']]}
+ ],
+ typeStats:[
+  {rows:[['type','fire','Type Feu'],['type','water','Type Eau'],['type','psychic','Type Psy']],
+   cols:[['stat','attack','Attaque ≥ 100'],['stat','speed','Vitesse ≥ 100'],['stat','hp','PV ≥ 100']]},
+  {rows:[['type','dragon','Type Dragon'],['type','ghost','Type Spectre'],['type','steel','Type Acier']],
+   cols:[['stat','attack','Attaque ≥ 100'],['stat','defense','Défense ≥ 100'],['stat','speed','Vitesse ≥ 100']]}
+ ],
+ regionStats:[
+  {rows:[['gen',1,'Kanto'],['gen',2,'Johto'],['gen',3,'Hoenn']],
+   cols:[['stat','attack','Attaque ≥ 100'],['stat','speed','Vitesse ≥ 100'],['stat','hp','PV ≥ 100']]},
+  {rows:[['gen',4,'Sinnoh'],['gen',5,'Unys'],['gen',8,'Galar']],
+   cols:[['stat','attack','Attaque ≥ 100'],['stat','defense','Défense ≥ 100'],['stat','speed','Vitesse ≥ 100']]}
+ ]
+};
+let dokuPuzzle=null,dokuSelected=-1,dokuAnswers=Array(9).fill(null),dokuUsed=new Set();
+const regionNames={1:'Kanto',2:'Johto',3:'Hoenn',4:'Sinnoh',5:'Unys',6:'Kalos',7:'Alola',8:'Galar',9:'Paldea'};
+function dokuMatches(data,criterion){
+ const [kind,key]=criterion;
+ if(kind==='type')return data.types?.includes(key)||false;
+ if(kind==='gen')return generation(data.id)===key;
+ if(kind==='stat'){const stat=data.stats?.find(x=>x.name===key);return !!stat&&stat.value>=100}
+ return false;
+}
+function dokuNew(){
+ const mode=$('dokuMode').value,choices=dokuPresets[mode],p=choices[Math.floor(Math.random()*choices.length)];
+ dokuPuzzle=p;dokuAnswers=Array(9).fill(null);dokuUsed.clear();dokuSelected=-1;
+ const board=$('dokuBoard');board.innerHTML='';
+ const blank=document.createElement('div');blank.className='doku-cell doku-head';blank.textContent='Ligne ↓ / Colonne →';board.append(blank);
+ p.cols.forEach(c=>{const el=document.createElement('div');el.className='doku-cell doku-head';el.textContent=c[2];board.append(el)});
+ p.rows.forEach((r,ri)=>{
+  const head=document.createElement('div');head.className='doku-cell doku-head';head.textContent=r[2];board.append(head);
+  p.cols.forEach((c,ci)=>{
+   const idx=ri*3+ci,btn=document.createElement('button');btn.className='doku-cell';btn.dataset.cell=idx;btn.innerHTML='<span class="cell-label">Case vide</span><b>＋</b>';
+   btn.onclick=()=>{dokuSelected=idx;$('dokuTarget').textContent=`Case ${ri+1}-${ci+1} : ${r[2]} + ${c[2]}. Entre un Pokémon qui correspond aux deux critères.`;$('dokuAnswer').focus()};
+   board.append(btn);
+  });
+ });
+ $('dokuLog').textContent='Bonne chance ! Aucun Pokémon ne peut être répété.';
+ $('dokuTarget').textContent='Sélectionne une case vide pour voir ses deux critères.';
+ dokuUpdate();
+}
+function dokuUpdate(){
+ $('dokuScore').textContent=dokuAnswers.filter(Boolean).length+' / 9 cases';
+ dokuAnswers.forEach((a,i)=>{const btn=$('dokuBoard').querySelector(`[data-cell="${i}"]`);if(!btn)return;
+  if(a){btn.disabled=true;btn.innerHTML=`<img class="answer-img" src="${esc(a.sprite||'')}" alt=""><span class="answer-name">${esc(a.name)}</span><span class="cell-label">N°${a.id}</span>`}
+ });
+ if(dokuAnswers.every(Boolean))$('dokuLog').textContent='🏆 Bravo ! Tu as rempli toute la grille sans répétition.';
+}
+async function dokuSubmit(){
+ const raw=$('dokuAnswer').value.trim().toLocaleLowerCase('fr');
+ if(!raw){$('dokuLog').textContent='Écris un nom ou un numéro de Pokémon.';return}
+ if(dokuSelected<0){$('dokuLog').textContent='Sélectionne d’abord une case vide.';return}
+ const id=/^\d+$/.test(raw)?Number(raw):(species.find(x=>x.name.toLocaleLowerCase('fr')===raw||x.english.toLocaleLowerCase('fr')===raw)?.id);
+ if(!id||!NATIONAL_DEX_IDS.includes(id)){$('dokuLog').textContent='Pokémon introuvable : utilise son numéro ou le nom enregistré.';return}
+ if(dokuUsed.has(id)){$('dokuLog').textContent='Ce Pokémon est déjà utilisé dans cette grille.';return}
+ const d=localDex[id]||await getSaved(id);
+ if(!d){$('dokuLog').textContent='La fiche de ce Pokémon est vide. Ajoute d’abord ses types et statistiques dans « Mon Pokédex », puis réessaie.';return}
+ const idx=dokuSelected,ri=Math.floor(idx/3),ci=idx%3;
+ if(!dokuMatches(d,dokuPuzzle.rows[ri])||!dokuMatches(d,dokuPuzzle.cols[ci])){
+  $('dokuLog').textContent=`${d.name} ne correspond pas aux deux critères : ${dokuPuzzle.rows[ri][2]} ET ${dokuPuzzle.cols[ci][2]}.`;
+  return;
+ }
+ dokuAnswers[idx]={id:d.id,name:d.name,sprite:d.sprite||''};dokuUsed.add(id);
+ $('dokuAnswer').value='';dokuSelected=-1;$('dokuTarget').textContent='Bien joué ! Choisis une autre case vide.';
+ $('dokuLog').textContent=`✓ ${d.name} est correct !`;dokuUpdate();
+}
+
+$('dokuNew').onclick=dokuNew;
+$('dokuSubmit').onclick=dokuSubmit;
+$('dokuAnswer').addEventListener('keydown',e=>{if(e.key==='Enter')dokuSubmit()});
+$('dokuMode').onchange=dokuNew;
+dokuNew();
+
+(async()=>{try{db=await openDB();Object.entries(typesFr).forEach(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v;$('type').append(o)});updateCache();await loadList()}catch(e){$('syncState').textContent='Impossible de démarrer la base locale. Active JavaScript et IndexedDB.';$('grid').innerHTML='<p>Erreur de démarrage.</p>'}})();
+})();
+</script>
+</body>
+</html>
